@@ -11,7 +11,7 @@ A REST API built with **Node.js** and **Express** for tracking personal expenses
 - Filter expenses by category
 - Get total expenditure overall and broken down by category
 - Delete an expense by ID
-- **Monthly summary** — total and category breakdown grouped by month *(bonus)*
+- **Monthly summary** — total and category breakdown grouped by month _(optional)_
 
 ---
 
@@ -37,6 +37,8 @@ A REST API built with **Node.js** and **Express** for tracking personal expenses
 Requires **Node.js v18+**.
 
 ```bash
+git clone https://github.com/TejeshTawania/Smart-Expense-Tracker-API.git
+cd Smart-Expense-Tracker-API
 npm install
 ```
 
@@ -74,16 +76,18 @@ Add a new expense. All fields are required.
 | `date`     | string | e.g. `"2026-07-31"` |
 
 **Request:**
+
 ```json
 {
   "title": "Grocery Shopping",
-  "amount": 85.50,
+  "amount": 85.5,
   "category": "Food",
   "date": "2026-07-15"
 }
 ```
 
 **Response `201`:**
+
 ```json
 {
   "id": "3f6d9c1a-...",
@@ -95,6 +99,7 @@ Add a new expense. All fields are required.
 ```
 
 **Response `400`** (missing or invalid fields):
+
 ```json
 { "message": "Missing fields" }
 ```
@@ -111,6 +116,7 @@ GET /expenses?category=Food
 ```
 
 **Response `200`:**
+
 ```json
 [
   {
@@ -132,12 +138,13 @@ Returns an empty array `[]` if no expenses exist or no category matches.
 Returns the overall total and a breakdown by category.
 
 **Response `200`:**
+
 ```json
 {
   "total": 180.75,
   "byCategory": {
     "Food": 120.75,
-    "Utilities": 60.00
+    "Utilities": 60.0
   }
 }
 ```
@@ -158,13 +165,14 @@ DELETE /expenses/3f6d9c1a-...
 - `404 Not Found` — no expense with that ID
 
 **Response `404`:**
+
 ```json
 { "message": "Expense not found" }
 ```
 
 ---
 
-### `GET /expenses/monthly-summary` *(bonus)*
+### `GET /expenses/monthly-summary` _(bonus)_
 
 Returns spending grouped by month (`YYYY-MM`). Pass `?month=YYYY-MM` to get a single month.
 
@@ -174,6 +182,7 @@ GET /expenses/monthly-summary?month=2026-07
 ```
 
 **Response — all months:**
+
 ```json
 {
   "2026-07": {
@@ -195,6 +204,7 @@ GET /expenses/monthly-summary?month=2026-07
 ```
 
 **Response — single month (`?month=2026-07`):**
+
 ```json
 {
   "month": "2026-07",
