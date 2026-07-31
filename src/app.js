@@ -67,5 +67,32 @@ app.delete("/expenses/:id", (req, res) => {
   setExpenses(filteredExpenses);
   res.status(204).json({ message: "Expense deleted successfully" });
 });
+// Monthly summary — groups expenses by YYYY-MM month
+app.get("/expenses/monthly-summary", (req, res) => {
+  const { month } = req.query;
+  const expenses = getExpenses();
+
+  const summary = {};
+
+  expenses.forEach((e) => {
+    const monthKey = String(e.date).slice(0, 7);
+
+    if (!summary[monthKey]) {
+      summary[monthKey] = { total: 0, count: 0, byCategory: {} };
+    }
+
+    summary[monthKey].total += e.amount;
+    summary[monthKey].count += 1;
+    summary[monthKey].byCategory[e.category] =
+      (summary[monthKey].byCategory[e.category] || 0) + e.amount;
+  });
+
+  if (month) {
+    const data = summary[month] || { total: 0, count: 0, byCategory: {} };
+    return res.status(200).json({ month, ...data });
+  }
+
+  res.status(200).json(summary);
+});
 
 module.exports = app;

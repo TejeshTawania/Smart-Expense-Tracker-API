@@ -11,6 +11,7 @@ A REST API built with **Node.js** and **Express** for tracking personal expenses
 - Filter expenses by category
 - Get total expenditure overall and broken down by category
 - Delete an expense by ID
+- **Monthly summary** — total and category breakdown grouped by month *(bonus)*
 
 ---
 
@@ -160,3 +161,50 @@ DELETE /expenses/3f6d9c1a-...
 ```json
 { "message": "Expense not found" }
 ```
+
+---
+
+### `GET /expenses/monthly-summary` *(bonus)*
+
+Returns spending grouped by month (`YYYY-MM`). Pass `?month=YYYY-MM` to get a single month.
+
+```
+GET /expenses/monthly-summary
+GET /expenses/monthly-summary?month=2026-07
+```
+
+**Response — all months:**
+```json
+{
+  "2026-07": {
+    "total": 350,
+    "count": 2,
+    "byCategory": {
+      "Food": 250,
+      "Travel": 100
+    }
+  },
+  "2026-06": {
+    "total": 800,
+    "count": 1,
+    "byCategory": {
+      "Housing": 800
+    }
+  }
+}
+```
+
+**Response — single month (`?month=2026-07`):**
+```json
+{
+  "month": "2026-07",
+  "total": 350,
+  "count": 2,
+  "byCategory": {
+    "Food": 250,
+    "Travel": 100
+  }
+}
+```
+
+Returns `{ month, total: 0, count: 0, byCategory: {} }` if the month has no expenses.

@@ -357,3 +357,70 @@ describe("end-to-end flows", () => {
     expect(list.body).toHaveLength(0);
   });
 });
+
+// Tests the bonus monthly summary endpoint — grouping by month, filtering by ?month=, empty cases
+describe("GET /expenses/monthly-summary", () => {
+  it("should return an empty object when no expenses exist", async () => {
+    const res = await request(app).get("/expenses/monthly-summary");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({});
+  });
+
+  it("should group expenses by month with total, count, and byCategory", async () => {
+    await createExpense({ amount: 100, category: "Food", date: "2026-07-05" });
+    await createExpense({ amount: 50, category: "Travel", date: "2026-07-20" });
+    await createExpense({ amount: 200, category: "Housing", date: "2026-06-01" });
+
+    const res = await request(app).get("/expenses/monthly-summary");
+
+    expect(res.status).toBe(200);
+    expect(res.body["2026-07"]).toEqual({
+      total: 150,
+      count: 2,
+      byCategory: { Food: 100, Travel: 50 },
+    });
+    expect(res.body["2026-06"]).toEqual({
+      total: 200,
+      count: 1,
+      byCategory: { Housing: 200 },
+    });
+  });
+
+  it("should return a single month's summary when ?month= is provided", async () => {
+    await createExpense({ amount: 100, category: "Food", date: "2026-07-05" });
+    await createExpense({ amount: 200, category: "Housing", date: "2026-06-01" });
+
+    const res = await request(app).get("/expenses/monthly-summary?month=2026-07");
+
+    expect(res.status).toBe(200);
+    expect(res.body.month).toBe("2026-07");
+    expect(res.body.total).toBe(100);
+    expect(res.body.count).toBe(1);
+    expect(res.body.byCategory).toEqual({ Food: 100 });
+  });
+
+  it("should return zero values for a month that has no expenses", async () => {
+    await createExpense({ amount: 100, category: "Food", date: "2026-07-05" });
+
+    const res = await request(app).get("/expenses/monthly-summary?month=2026-01");
+
+    expect(res.status).toBe(200);
+    expect(res.body.month).toBe("2026-01");
+    expect(res.body.total).toBe(0);
+    expect(res.body.count).toBe(0);
+    expect(res.body.byCategory).toEqual({});
+  });
+
+  it("should accumulate multiple categories within the same month", async () => {
+    await createExpense({ amount: 250, category: "Food", date: "2026-07-01" });
+    await createExpense({ amount: 150, category: "Food", date: "2026-07-15" });
+    await createExpense({ amount: 500, category: "Travel", date: "2026-07-20" });
+
+    const res = await request(app).get("/expenses/monthly-summary?month=2026-07");
+
+    expect(res.body.total).toBe(900);
+    expect(res.body.count).toBe(3);
+    expect(res.body.byCategory).toEqual({ Food: 400, Travel: 500 });
+  });
+});

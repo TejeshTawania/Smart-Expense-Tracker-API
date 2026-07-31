@@ -9,6 +9,7 @@ This document explains how AI tools were used during development of the Smart Ex
 ### AI-Generated
 - **Route skeleton** — AI drafted the initial Express route handlers for `POST /expenses`, `GET /expenses`, `GET /expenses/total`, and `DELETE /expenses/:id`, including the basic request/response structure.
 - **In-memory store** — AI suggested the `store.js` pattern with `getExpenses` / `setExpenses` as a way to encapsulate shared state.
+- **Monthly summary endpoint** — AI drafted the initial grouping logic using `forEach` and `slice(0, 7)` to extract the `YYYY-MM` key. I reviewed the logic and kept it as it correctly handles the `YYYY-MM-DD` date format stored by the API.
 - **Test scaffolding** — AI generated the initial test file structure using Jest and Supertest, including the `beforeEach` reset pattern and basic happy-path test cases.
 
 ### Written by Me
@@ -41,7 +42,7 @@ The AI-generated test file had several issues I caught and fixed:
 - It imported `require('../src/services/data')` — a module that doesn't exist in the final codebase. This caused the entire suite to crash before any test ran.
 - Tests hit `GET /expenses/totals` (wrong path — the actual endpoint is `/total`).
 - Tests asserted `res.body.error` but the API returns `res.body.message`.
-- Tests covered `GET /` and `GET /expenses/monthly-summary`, neither of which exist in the implementation.
+- Tests covered `GET /` which doesn't exist in the implementation.
 
 I corrected all of these so the test suite accurately reflects what the API actually does.
 
