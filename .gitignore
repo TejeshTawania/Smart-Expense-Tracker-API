@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Logs & Environment
+*.log
+.env
+.env.local
+
+# Testing & Coverage
+coverage/
+.jest_cache/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
